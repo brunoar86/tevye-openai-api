@@ -40,24 +40,32 @@ class ChatCompletion:
             'payload': payload
         }
 
-        log.debug("Assembled chat completion request", req=req['payload'])
+        log.debug("Assembled chat completion request", req=req)
         return req
 
     def assemble_response_data(self, response):
         model = None
         messages = []
-        logprobs = None
-
-        messages.append(response['choices'][0]['message'])
-        model = response['model']
-        if 'logprobs' in response['choices'][0]:
-            logprobs = response['choices'][0]['logprobs']
 
         data = {
             'model': model,
             'messages': messages,
-            'logprobs': logprobs
         }
+
+        for message in self.input.messages:
+            messages.append(message)
+
+        if response['choices'][0]['message']['refusal'] is None:
+            del response['choices'][0]['message']['refusal']
+
+        if len(response['choices'][0]['message']['annotations']) == 0:
+            del response['choices'][0]['message']['annotations']
+
+        messages.append(response['choices'][0]['message'])
+        data['model'] = response['model']
+        if 'logprobs' in response['choices'][0] and response['choices'][0]['logprobs'] is not None:    # noqa: E501
+            logprobs = response['choices'][0]['logprobs']
+            data['logprobs'] = logprobs
 
         log.debug("Assembled response data", data=data)
         return data
