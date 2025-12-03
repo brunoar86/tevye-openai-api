@@ -1,5 +1,4 @@
 from fastapi.testclient import TestClient
-from fastapi import FastAPI
 from tevye_openai_api.app.routes.health import router
 from tevye_openai_api.app.main import app
 
